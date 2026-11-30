@@ -21,6 +21,9 @@ def known_folder(identifier):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='backslashreplace')
     if os.name != 'nt':
         raise SystemExit('Use install.sh on Linux; this installer is for Windows.')
     parser = argparse.ArgumentParser(description=__doc__)

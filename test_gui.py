@@ -5,10 +5,17 @@ from image_extractor_gui import parse_drop_uris
 
 class DropTests(unittest.TestCase):
     def test_encoded_paths_multiple_and_duplicates(self):
+        import tempfile
+        from urllib.parse import urlsplit, urlunsplit
+        root = Path(tempfile.gettempdir()).absolute()
+        first = root / 'My Dragon#one.3mf'
+        second = root / 'other.3MF'
+        uri = urlsplit(second.as_uri())
+        localhost = urlunsplit((uri.scheme, 'localhost', uri.path, '', ''))
         self.assertEqual(parse_drop_uris(
-            '# comment\r\nfile:///tmp/My%20Dragon%23one.3mf\r\n'
-            'file://localhost/tmp/other.3MF\r\nfile:///tmp/other.3MF\r\n'),
-            [Path('/tmp/My Dragon#one.3mf'), Path('/tmp/other.3MF')])
+            '# comment\r\n' + first.as_uri() + '\r\n' + localhost + '\r\n'
+            + second.as_uri() + '\r\n'), [first, second])
+
 
     def test_invalid_drops(self):
         for value in ('', 'https://example.com/model.3mf',
@@ -42,7 +49,7 @@ class OutboundTests(unittest.TestCase):
                 self.assertIn('%E9%9B%AA', payload)
                 decoded = Path(decode_file_uri_path(urlsplit(payload).path))
                 self.assertTrue(decoded.is_file())
-                self.assertEqual(decoded, file)
+                self.assertTrue(decoded.samefile(file))
                 self.assertEqual(drag_targets(file), ['text/uri-list'])
                 for unsupported in ('image/png', 'image/jpeg', 'image/webp', 'text/plain', 'text/html'):
                     with self.assertRaises(ValueError):

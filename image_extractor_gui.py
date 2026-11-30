@@ -19,7 +19,7 @@ def decode_file_uri_path(value, windows=None):
         windows = os.name == 'nt'
     if windows:
         from nturl2path import url2pathname
-        return url2pathname(value)
+        return url2pathname(value).replace(chr(92), "/")
     return unquote(value, errors='strict')
 
 
@@ -46,7 +46,8 @@ def parse_drop_uris(data, allow_images=False):
 
 def exported_files(moved):
     """The newly created destination contains only its archive and exports."""
-    return sorted((p for p in moved.parent.iterdir() if p.is_file() and p != moved),
+    return sorted((p for p in moved.parent.iterdir()
+                   if p.is_file() and p.name.casefold() != moved.name.casefold()),
                   key=lambda p: int(p.stem.rsplit('-', 1)[-1]))
 
 

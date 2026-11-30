@@ -17,6 +17,7 @@ try {
     foreach ($candidate in $candidates) {
         if (Test-Path -LiteralPath $candidate -PathType Leaf) {
             try {
+                $env:PATH = (Split-Path -Parent $candidate) + ';' + $env:PATH
                 & $candidate -c "import gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk,GdkPixbuf" *> $null
                 if ($LASTEXITCODE -eq 0) { $runtime = $candidate; break }
             } catch { continue }

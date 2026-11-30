@@ -2,10 +2,14 @@
 """Remove only unchanged, recorded installation files and shortcuts."""
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(errors='backslashreplace')
     root = Path(__file__).resolve().parent
     manifest = root / 'installation.json'
     if not manifest.is_file():

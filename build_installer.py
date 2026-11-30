@@ -18,6 +18,7 @@ def main():
             def metadata(info):
                 info.uid = info.gid = 0
                 info.uname = info.gname = ''
+                info.mode = 0o755 if info.name.endswith('.sh') else 0o644
                 return info
             bundle.add(source / name, arcname='3mf-image-manager/' + name,
                        recursive=False, filter=metadata)

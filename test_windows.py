@@ -59,12 +59,12 @@ class WindowsInstallerTests(unittest.TestCase):
                 self.assertTrue(link.is_file())
                 # Pass data as argv, never interpolate paths into PowerShell code.
                 inspector = base / 'inspect.ps1'
-                inspector.write_text('param($Link)\n'
+                inspector.write_text('param($Link)\n[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n'
                     '$s=(New-Object -ComObject WScript.Shell).CreateShortcut($Link)\n'
                     '@{target=$s.TargetPath;arguments=$s.Arguments;icon=$s.IconLocation} | ConvertTo-Json\n')
                 import json
                 raw = subprocess.check_output(['powershell.exe', '-NoProfile', '-File',
-                                               str(inspector), str(link)], encoding='utf-8')
+                                               str(inspector), str(link)], encoding='utf-8-sig')
                 info = json.loads(raw)
                 self.assertIn('python', info['target'].lower())
                 self.assertEqual(info['arguments'], subprocess.list2cmdline([str(root / 'windows_launcher.py')]))

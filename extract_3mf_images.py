@@ -176,6 +176,10 @@ def organize(source, output_root=None, *, copy_only=False):
 
 
 def main(argv=None):
+    if os.name == 'nt':
+        for stream in (sys.stdout, sys.stderr):
+            if hasattr(stream, 'reconfigure'):
+                stream.reconfigure(errors='backslashreplace')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('paths', nargs='*', type=Path,
                         help='3MF files or directories (default: current directory)')
