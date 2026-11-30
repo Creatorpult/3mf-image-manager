@@ -2,9 +2,11 @@
 
 ## 1.1.0 — 2026-11-30
 
-Experimental Windows MSYS2 GTK package, per-user installer/uninstaller and native
-shortcuts. Windows URI decoding and archive path portability fixes. Windows
-manual usability and drag gestures remain untested.
+Creator credit and MIT notice in the About dialog and public README. Windows
+source and unverified helper scripts are provided as a developer preview, with
+MSYS2 runtime notes and attempted automated checks. No native Windows installer or
+executable is released; Windows manual testing and complete shortcut installation
+remain unverified. Linux remains the tested installer target.
 
 ## 1.0.0 — 2026-11-30
 

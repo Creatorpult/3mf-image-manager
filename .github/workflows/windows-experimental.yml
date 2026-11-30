@@ -1,0 +1,43 @@
+name: Windows source checks (experimental, not a release gate)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-source-checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-gtk3
+      - name: Parse Windows installer scripts
+        shell: powershell
+        run: |
+          Get-ChildItem *.ps1 | ForEach-Object {
+            $tokens=$null; $errors=$null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName,[ref]$tokens,[ref]$errors) | Out-Null
+            if ($errors) { throw ($errors | Out-String) }
+          }
+      - name: Run Windows core, GTK and install/uninstall tests
+        shell: msys2 {0}
+        run: python -m unittest discover -s . -v
+      - name: Verify PowerShell installer entry point
+        shell: powershell
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $prefix=Join-Path $env:RUNNER_TEMP '3MF PS Installer Test'
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .install-windows.ps1 -InstallDir $prefix -NoDesktop
+          if ($LASTEXITCODE -ne 0) { throw 'PowerShell installer failed' }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $prefix 'uninstall-windows.ps1')
+          if ($LASTEXITCODE -ne 0 -or (Test-Path $prefix)) { throw 'PowerShell uninstall failed' }
+      - name: Check Linux source installer builder
+        shell: msys2 {0}
+        run: python build_installer.py

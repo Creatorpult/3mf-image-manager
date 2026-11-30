@@ -6,13 +6,18 @@ A small Linux desktop app (with experimental Windows support) for extracting, vi
 images embedded in `.3mf` files. Includes a dependency-free Python command-line
 extractor. It extracts existing images; it does not render 3D models.
 
-## Windows support: experimental and untested manually
+## Windows: experimental source only
 
-A Windows ZIP and install/uninstall scripts are available. **This version has not
-been manually tested on Windows.** It requires MSYS2 UCRT64 Python/GTK, not just
-python.org Python. See [WINDOWS.md](WINDOWS.md) for package commands, installation,
-shortcuts, and limitations. Automated CI results do not verify native drag
-gestures, browser uploads, or slicer behavior.
+**No native Windows executable or installer has been built, and no manual Windows
+testing has been performed.** The repository includes Windows development code
+and helper scripts for others to adapt. There is no Windows installer download.
+The code expects MSYS2 UCRT64 Python/GTK; see [WINDOWS.md](WINDOWS.md).
+
+Automated Windows CI attempts exercised core operations and found Unicode shortcut
+argument corruption. A Unicode Shell Link API change is included, but its complete
+Windows installation path remains unverified. These attempts are not a Windows
+release certification. Windows checks are available as a separate, manually
+triggered experimental workflow; Linux CI remains the release check.
 
 ## Download and install on Linux
 
@@ -155,7 +160,7 @@ python3 extract_3mf_images.py --copy --output "/path/to/projects" dragon.3mf
 python3 extract_3mf_images.py --help
 ```
 
-On Windows, use `py` instead of `python3`. The Windows GTK package uses MSYS2 UCRT64; see WINDOWS.md for its experimental
+On Windows, use `py` instead of `python3`. The Windows GTK source expects MSYS2 UCRT64; see WINDOWS.md for its experimental
 status. Windows automated checks and manual verification are reported separately.
 
 No arguments means the current directory. Directory searches are not recursive
@@ -207,8 +212,8 @@ tests skip under root rather than treating root bypass as a successful check.
 Native GTK integration checks also exercised opening archives, adding images,
 preview changes, consent/cancel behavior, and chooser defaults. Native file-target
 registration and an X11 URI-selection roundtrip passed. Physical drag gestures
-into desktop icons, file managers, and browsers, Shopify upload success, Windows
-CLI behavior, and slicer preview display remain unverified. Browser upload
+into desktop icons, file managers, and browsers, Shopify upload success, manual Windows
+behavior, and slicer preview display remain unverified. Browser upload
 compatibility should be tested in your own environment.
 
 Release archives use an explicit source/asset allowlist. They contain synthetic
