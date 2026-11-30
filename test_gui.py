@@ -184,3 +184,14 @@ class BrowseLocationTests(unittest.TestCase):
                 self.assertEqual(BrowseLocation([blocked / 'model.3mf']).folder, root)
             finally:
                 blocked.chmod(0o755)
+
+
+class AboutTests(unittest.TestCase):
+    def test_about_has_creator_version_license_and_source_link(self):
+        from image_extractor_gui import about_metadata
+        metadata = about_metadata()
+        self.assertEqual(metadata['credit'], 'Created by Creatorpult Games')
+        self.assertEqual(metadata['version'], Path(__file__).with_name('VERSION').read_text().strip())
+        self.assertIn('Copyright (c) 2026 Creatorpult Games', metadata['license'])
+        self.assertIn('permission notice shall be included', metadata['license'])
+        self.assertEqual(metadata['website'], 'https://github.com/Creatorpult/3mf-image-manager')

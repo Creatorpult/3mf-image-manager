@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 from install import FILES, checksum
+from windows_shortcuts import create_shortcut
 
 
 def known_folder(identifier):
@@ -69,11 +70,7 @@ def main():
             if shortcut.exists():
                 raise FileExistsError(shortcut)
             created.append(shortcut)
-            subprocess.run(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
-                            '-File', str(root / 'create_windows_shortcut.ps1'),
-                            '-ShortcutPath', str(shortcut), '-TargetPath', str(target),
-                            '-Arguments', arguments, '-WorkingDirectory', str(root),
-                            '-IconPath', str(root / 'app-icon.ico')], check=True)
+            create_shortcut(shortcut, target, arguments, root, root / 'app-icon.ico')
             records[str(shortcut)] = checksum(shortcut)
         (root / 'installation.json').write_text(json.dumps(
             {'files': files, 'shortcuts': records}, indent=2) + '\n', encoding='utf-8')

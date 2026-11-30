@@ -57,18 +57,27 @@ class WindowsInstallerTests(unittest.TestCase):
             for folder in (desktop, menu):
                 link = folder / '3MF Image Manager.lnk'
                 self.assertTrue(link.is_file())
-                # Pass data as argv, never interpolate paths into PowerShell code.
-                inspector = base / 'inspect.ps1'
-                inspector.write_text('param($Link)\n[Console]::OutputEncoding = [System.Text.Encoding]::UTF8\n'
-                    '$s=(New-Object -ComObject WScript.Shell).CreateShortcut($Link)\n'
-                    '@{target=$s.TargetPath;arguments=$s.Arguments;icon=$s.IconLocation} | ConvertTo-Json\n')
-                import json
-                raw = subprocess.check_output(['powershell.exe', '-NoProfile', '-File',
-                                               str(inspector), str(link)], encoding='utf-8-sig')
-                info = json.loads(raw)
-                self.assertIn('python', info['target'].lower())
-                self.assertEqual(info['arguments'], subprocess.list2cmdline([str(root / 'windows_launcher.py')]))
-                self.assertIn('app-icon.ico', info['icon'])
+                # Independently inspect the saved .lnk StringData, including the
+                # Unicode flag. WScript.Shell's ANSI automation loses non-ASCII.
+                import struct
+                data = link.read_bytes()
+                flags = struct.unpack_from('<I', data, 20)[0]
+                self.assertTrue(flags & 0x80, 'Shortcut must store Unicode StringData')
+                offset = 76
+                if flags & 1:
+                    offset += 2 + struct.unpack_from('<H', data, offset)[0]
+                if flags & 2:
+                    offset += struct.unpack_from('<I', data, offset)[0]
+                strings = {}
+                for flag, name in ((4, 'name'), (8, 'relative'), (16, 'working'),
+                                   (32, 'arguments'), (64, 'icon')):
+                    if flags & flag:
+                        count = struct.unpack_from('<H', data, offset)[0]
+                        offset += 2
+                        strings[name] = data[offset:offset+2*count].decode('utf-16-le')
+                        offset += 2*count
+                self.assertEqual(strings['arguments'], subprocess.list2cmdline([str(root / 'windows_launcher.py')]))
+                self.assertIn('app-icon.ico', strings['icon'])
             # The same source runtime can execute the uninstaller after removal.
             subprocess.run([sys.executable, str(root / 'uninstall.py')], check=True)
             self.assertFalse(root.exists())

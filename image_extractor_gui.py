@@ -153,6 +153,15 @@ class BrowseLocation:
         self.folder = nearest_accessible_folder(Path(path).absolute().parent)
 
 
+def about_metadata():
+    root = Path(__file__).resolve().parent
+    return dict(name='3MF Image Manager', version=(root / 'VERSION').read_text().strip(),
+                credit='Created by Creatorpult Games',
+                copyright='Copyright (c) 2026 Creatorpult Games',
+                website='https://github.com/Creatorpult/3mf-image-manager',
+                license=(root / 'LICENSE').read_text(encoding='utf-8'))
+
+
 def build_window(Gtk, Gdk, GLib, startup_paths=()):
     from gi.repository import GdkPixbuf
     window = Gtk.Window(title='3MF Image Manager')
@@ -174,6 +183,30 @@ def build_window(Gtk, Gdk, GLib, startup_paths=()):
     add_button = Gtk.Button(label='Add images…')
     for button in (organize_button, open_button, add_button):
         toolbar.pack_start(button, False, False, 0)
+    about_button = Gtk.Button(label='About')
+    toolbar.pack_end(about_button, False, False, 0)
+
+    def show_about(button):
+        metadata = about_metadata()
+        dialog = Gtk.AboutDialog(transient_for=window, modal=True)
+        dialog.set_program_name(metadata['name'])
+        dialog.set_version(metadata['version'])
+        dialog.set_comments(metadata['credit'])
+        dialog.set_authors(['Creatorpult Games'])
+        dialog.set_copyright(metadata['copyright'])
+        dialog.set_website(metadata['website'])
+        dialog.set_website_label('Source code and downloads')
+        dialog.set_license(metadata['license'])
+        dialog.set_wrap_license(True)
+        try:
+            logo = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                str(Path(__file__).with_name('app-icon.ico')), 96, 96, True)
+            dialog.set_logo(logo)
+        except Exception:
+            pass
+        dialog.run()
+        dialog.destroy()
+    about_button.connect('clicked', show_about)
     selector = Gtk.ComboBoxText()
     box.pack_start(selector, False, False, 0)
     archives = []

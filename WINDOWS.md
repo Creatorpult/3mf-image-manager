@@ -88,5 +88,6 @@ installer and non-root POSIX permission tests are skipped on Windows.
 
 CI is not a manual Windows usability or end-to-end drag-and-drop test. See the
 Actions tab for the actual status of each run. The MIT license permits using,
-modifying and redistributing the code, including commercially, with its notice
-retained.
+modifying and redistributing the code, including commercially. Redistribution of
+the software or substantial portions must retain the Creatorpult Games copyright
+and MIT permission/license notice; no prominent UI or advertising credit is required.

@@ -1,5 +1,7 @@
 # 3MF Image Manager
 
+**Created by [Creatorpult Games](https://github.com/Creatorpult).**
+
 A small Linux desktop app (with experimental Windows support) for extracting, viewing, adding, and selecting preview
 images embedded in `.3mf` files. Includes a dependency-free Python command-line
 extractor. It extracts existing images; it does not render 3D models.
@@ -214,5 +216,9 @@ test fixtures only, with no user models, exported customer images, or local logs
 
 ## License
 
-MIT: you may use, modify, distribute and sell copies, with the copyright and
-license notice retained. See [LICENSE](LICENSE).
+MIT: you may use, modify, distribute and sell copies. When redistributing the
+software or substantial portions, retain the **Creatorpult Games copyright notice
+and MIT permission/license notice**. The app and README show creator credit as a courtesy; MIT does not make visible
+app/UI or advertising credit a condition. The About dialog includes the creator,
+version, license, and source link. See [LICENSE](LICENSE) and the
+[official MIT text](https://opensource.org/license/mit).
