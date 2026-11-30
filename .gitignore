@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+*-test-result.json
+installation.json
+*.3mf
+*.3MF
+*.bak
+*.bak-*
+*.log

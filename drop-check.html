@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>3MF native file-drop check</title>
+<style>body{font:18px sans-serif;max-width:850px;margin:40px auto;padding:20px;background:#f4f7fa;color:#16324f}#drop{padding:70px 25px;border:4px dashed #218e89;border-radius:20px;background:white;text-align:center}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+</head><body><h1>Native file-drop check</h1>
+<p>Drag an exported image from 3MF Image Manager below. This page reads the dropped file locally. It sends no network requests and does not upload anything.</p>
+<div id="drop">Drop a gallery image here</div><pre id="results">Waiting for a real file drop…</pre>
+<script>
+const drop=document.getElementById('drop'),results=document.getElementById('results');
+for(const name of ['dragenter','dragover']) drop.addEventListener(name,event=>{event.preventDefault();event.dataTransfer.dropEffect='copy'});
+drop.addEventListener('drop',async event=>{
+ event.preventDefault();
+ const transfer=event.dataTransfer,files=Array.from(transfer.files);
+ const report={types:Array.from(transfer.types),fileCount:files.length,files:[]};
+ for(const file of files){
+  const entry={name:file.name,type:file.type,size:file.size};
+  try{const bytes=new Uint8Array(await file.arrayBuffer());entry.bytesRead=bytes.length;entry.readable=bytes.length===file.size;entry.first16Bytes=Array.from(bytes.slice(0,16),b=>b.toString(16).padStart(2,'0')).join(' ')}
+  catch(error){entry.readable=false;entry.error=String(error)}
+  report.files.push(entry);
+ }
+ results.textContent=(files.length?'Actual browser file drop:':'FAIL: the browser supplied no files.')+'\n'+JSON.stringify(report,null,2);
+});
+</script></body></html>

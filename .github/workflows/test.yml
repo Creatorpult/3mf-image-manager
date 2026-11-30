@@ -1,0 +1,19 @@
+name: Tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-gtk-3.0 xvfb desktop-file-utils xdg-utils
+      - name: Run tests as a non-root desktop user
+        run: xvfb-run -a env GDK_BACKEND=x11 python3 -m unittest discover -s . -v
+      - name: Build installer
+        run: python3 build_installer.py
