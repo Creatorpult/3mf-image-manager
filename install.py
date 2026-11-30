@@ -11,7 +11,10 @@ import sys
 
 FILES = ['extract_3mf_images.py', 'edit_3mf.py', 'image_extractor_gui.py',
          'launch.sh', 'app-icon.svg', 'install.py', 'install.sh', 'uninstall.py',
-         'test_edit_3mf.py', 'test_extract_3mf_images.py', 'test_gui.py', 'test_installer.py', 'drop-check.html', 'LICENSE', 'VERSION']
+         'test_edit_3mf.py', 'test_extract_3mf_images.py', 'test_gui.py', 'test_installer.py', 'drop-check.html', 'LICENSE', 'VERSION', 'WINDOWS.md', 'windows_launcher.py',
+         'install_windows.py', 'install-windows.ps1', 'install-windows.cmd',
+         'uninstall-windows.ps1', 'uninstall-windows.cmd', 'launch-windows.ps1',
+         'create_windows_shortcut.ps1', 'app-icon.ico', 'test_windows.py']
 
 
 def checksum(path):

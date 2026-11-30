@@ -10,6 +10,7 @@ import unittest
 from install import desktop_text
 
 
+@unittest.skipUnless(os.name == 'posix', 'Linux desktop installer tests')
 class InstallerTests(unittest.TestCase):
     def test_isolated_install_validate_and_uninstall_preserves_other_files(self):
         try:
@@ -114,6 +115,7 @@ class InstallerTests(unittest.TestCase):
                     os.environ['THREEMF_TEST_MARKER'] = old
 
 
+@unittest.skipUnless(os.name == 'posix', 'POSIX shell launcher tests')
 class LauncherTests(unittest.TestCase):
     def test_shell_launcher_forwards_arguments_exactly(self):
         import json

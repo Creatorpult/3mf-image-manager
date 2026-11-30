@@ -1,10 +1,18 @@
 # 3MF Image Manager
 
-A small Linux desktop app for extracting, viewing, adding, and selecting preview
+A small Linux desktop app (with experimental Windows support) for extracting, viewing, adding, and selecting preview
 images embedded in `.3mf` files. Includes a dependency-free Python command-line
 extractor. It extracts existing images; it does not render 3D models.
 
-## Download and install
+## Windows support: experimental and untested manually
+
+A Windows ZIP and install/uninstall scripts are available. **This version has not
+been manually tested on Windows.** It requires MSYS2 UCRT64 Python/GTK, not just
+python.org Python. See [WINDOWS.md](WINDOWS.md) for package commands, installation,
+shortcuts, and limitations. Automated CI results do not verify native drag
+gestures, browser uploads, or slicer behavior.
+
+## Download and install on Linux
 
 Download **3mf-image-manager-linux.tar.gz** from the
 [latest release](https://github.com/Creatorpult/3mf-image-manager/releases/latest),
@@ -145,8 +153,8 @@ python3 extract_3mf_images.py --copy --output "/path/to/projects" dragon.3mf
 python3 extract_3mf_images.py --help
 ```
 
-On Windows, use `py` instead of `python3`. The GTK desktop app and installer target
-Linux; the Windows CLI has not been tested.
+On Windows, use `py` instead of `python3`. The Windows GTK package uses MSYS2 UCRT64; see WINDOWS.md for its experimental
+status. Windows automated checks and manual verification are reported separately.
 
 No arguments means the current directory. Directory searches are not recursive
 and recognize `.3mf` case-insensitively. The normal CLI workflow **moves** each
@@ -187,7 +195,7 @@ GDK_BACKEND=x11 python3 -m unittest discover -s . -v
 python3 build_installer.py
 ```
 
-The test suite has 25 tests covering extraction, byte preservation, archive edits,
+The test suite covers extraction, byte preservation, archive edits,
 preview selection, duplicate filenames, backups, failed replacement, non-root
 permission denial/correction, copy recovery, URI encoding/negotiation, desktop
 argument passing, browse defaults, and isolated installation/uninstallation.
@@ -206,4 +214,5 @@ test fixtures only, with no user models, exported customer images, or local logs
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT: you may use, modify, distribute and sell copies, with the copyright and
+license notice retained. See [LICENSE](LICENSE).

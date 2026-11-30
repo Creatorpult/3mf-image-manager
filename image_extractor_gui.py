@@ -14,6 +14,15 @@ from extract_3mf_images import organize, extract, image_members, ProjectPermissi
 from edit_3mf import edit_images, preview_member
 
 
+def decode_file_uri_path(value, windows=None):
+    if windows is None:
+        windows = os.name == 'nt'
+    if windows:
+        from nturl2path import url2pathname
+        return url2pathname(value)
+    return unquote(value, errors='strict')
+
+
 def parse_drop_uris(data, allow_images=False):
     paths = []
     for line in data.splitlines():
@@ -22,7 +31,7 @@ def parse_drop_uris(data, allow_images=False):
         uri = urlsplit(line)
         if uri.scheme != 'file' or uri.netloc not in ('', 'localhost'):
             raise ValueError('Drop local files from your file manager.')
-        path = Path(unquote(uri.path, errors='strict'))
+        path = Path(decode_file_uri_path(uri.path))
         if not path.is_absolute() or '\x00' in str(path):
             raise ValueError('Invalid dropped file path.')
         if path.suffix.lower() != '.3mf' and not (allow_images and

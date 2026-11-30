@@ -1,7 +1,7 @@
 """Transactional image editing of OPC/3MF archives; no model rewriting."""
 import hashlib
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import tempfile
 from urllib.parse import quote, unquote
@@ -80,7 +80,7 @@ def edit_images(source, additions=(), preview=None, convert_preview=None):
                 part = base
                 index = 2
                 while part in used:
-                    part = str(Path(base).with_name(f'{Path(base).stem}-{index}{Path(base).suffix}'))
+                    part = str(PurePosixPath(base).with_name(f'{PurePosixPath(base).stem}-{index}{PurePosixPath(base).suffix}'))
                     index += 1
                 used.add(part)
                 added[part] = data
@@ -157,9 +157,9 @@ def edit_images(source, additions=(), preview=None, convert_preview=None):
             os.fsync(handle.fileno())
         if digest(backup) != original_hash or digest(source) != original_hash:
             raise ValueError('Archive changed during edit; original was not replaced')
-        shutil.copystat(source, temp)
-        with temp.open('rb') as inp:
+        with temp.open('rb+') as inp:
             os.fsync(inp.fileno())
+        shutil.copystat(source, temp)
         os.replace(temp, source)
         temp = None
         return backup

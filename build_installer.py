@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 import tarfile
+import zipfile
 
 from install import FILES
 
@@ -22,10 +23,16 @@ def main():
                        recursive=False, filter=metadata)
         bundle.add(source / 'PORTABLE_README.md',
                    arcname='3mf-image-manager/README.md', recursive=False, filter=metadata)
-    checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
-    archive.with_suffix(archive.suffix + '.sha256').write_text(f'{checksum}  {archive.name}\n')
-    print(archive)
-    print('SHA256:', checksum)
+    windows = output / '3mf-image-manager-windows.zip'
+    with zipfile.ZipFile(windows, 'w', compression=zipfile.ZIP_DEFLATED) as bundle:
+        for name in FILES + ['PORTABLE_README.md', 'build_installer.py']:
+            bundle.write(source / name, arcname='3mf-image-manager/' + name)
+        bundle.write(source / 'PORTABLE_README.md', arcname='3mf-image-manager/README.md')
+    for package in (archive, windows):
+        checksum = hashlib.sha256(package.read_bytes()).hexdigest()
+        package.with_suffix(package.suffix + '.sha256').write_text(f'{checksum}  {package.name}\n')
+        print(package)
+        print('SHA256:', checksum)
 
 
 if __name__ == '__main__':

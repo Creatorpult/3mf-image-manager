@@ -24,7 +24,7 @@ class OutboundTests(unittest.TestCase):
         import zipfile
         from urllib.parse import unquote, urlsplit
         from extract_3mf_images import organize
-        from image_extractor_gui import exported_files, drag_payload, drag_targets
+        from image_extractor_gui import exported_files, drag_payload, drag_targets, decode_file_uri_path
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / '雪 dragon.3mf'
             with zipfile.ZipFile(source, 'w') as archive:
@@ -40,7 +40,7 @@ class OutboundTests(unittest.TestCase):
                 payload = drag_payload(file, 'text/uri-list').decode().strip()
                 self.assertIn('%20', payload)
                 self.assertIn('%E9%9B%AA', payload)
-                decoded = Path(unquote(urlsplit(payload).path))
+                decoded = Path(decode_file_uri_path(urlsplit(payload).path))
                 self.assertTrue(decoded.is_file())
                 self.assertEqual(decoded, file)
                 self.assertEqual(drag_targets(file), ['text/uri-list'])
@@ -100,6 +100,7 @@ class FileNegotiationTests(unittest.TestCase):
             self.assertFalse(targets.find(Gdk.Atom.intern(name, False))[0], name)
         card.destroy()
 
+    @unittest.skipIf(__import__('os').name == 'nt', 'Private selection test requires X11')
     def test_native_uri_selection_roundtrip(self):
         import tempfile
         try:
