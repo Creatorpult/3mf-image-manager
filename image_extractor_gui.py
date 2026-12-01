@@ -157,6 +157,8 @@ def about_metadata():
     root = Path(__file__).resolve().parent
     return dict(name='3MF Image Manager', version=(root / 'VERSION').read_text().strip(),
                 credit='Created by Creatorpult Games',
+                ai_disclaimer='AI was used to help create this app. No AI-generated artwork '
+                              'was used or created, and the app itself does not use AI.',
                 copyright='Copyright (c) 2026 Creatorpult Games',
                 website='https://github.com/Creatorpult/3mf-image-manager',
                 license=(root / 'LICENSE').read_text(encoding='utf-8'))
@@ -191,7 +193,7 @@ def build_window(Gtk, Gdk, GLib, startup_paths=()):
         dialog = Gtk.AboutDialog(transient_for=window, modal=True)
         dialog.set_program_name(metadata['name'])
         dialog.set_version(metadata['version'])
-        dialog.set_comments(metadata['credit'])
+        dialog.set_comments(metadata['credit'] + '\n\nAI Disclaimer\n' + metadata['ai_disclaimer'])
         dialog.set_authors(['Creatorpult Games'])
         dialog.set_copyright(metadata['copyright'])
         dialog.set_website(metadata['website'])

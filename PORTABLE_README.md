@@ -6,6 +6,10 @@ A small Linux desktop app (with experimental Windows support) for extracting, vi
 images embedded in `.3mf` files. Includes a dependency-free Python command-line
 extractor. It extracts existing images; it does not render 3D models.
 
+## AI Disclaimer
+
+AI was used to help create this app. No AI-generated artwork was used or created, and the app itself does not use AI.
+
 ## Windows: experimental source only
 
 **No native Windows executable or installer has been built, and no manual Windows
