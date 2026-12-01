@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 — 2026-12-01
+
+Rebuilt Linux installer and tagged source include the AI Disclaimer in the About
+dialog and README. Windows remains experimental source only; no Windows installer
+is published.
+
 ## 1.1.0 — 2026-11-30
 
 Creator credit and MIT notice in the About dialog and public README. Windows
